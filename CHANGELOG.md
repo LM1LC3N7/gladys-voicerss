@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 ### Added
 
 - First version: VoiceRSS as the text-to-speech provider of Gladys (type
@@ -28,3 +30,6 @@ the notes of the version's GitHub Release.
   or a server error (60 s doubled up to 1 h, `Retry-After` up to 6 h), kept
   across a restart.
 - "Test the voice" button.
+
+[Unreleased]: https://github.com/LM1LC3N7/gladys-voicerss/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-voicerss/releases/tag/v0.1.1
