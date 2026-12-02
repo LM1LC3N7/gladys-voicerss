@@ -55,7 +55,17 @@ const credsOf = (cfg) => cfg.key;
 const dayOf = (wall) => new Date(wall).toISOString().slice(0, 10);
 /** The day after 'YYYY-MM-DD' (UTC). */
 export const nextDay = (day) => dayOf(Date.parse(`${day}T00:00:00Z`) + 86_400_000);
-export const fp8 = (salt, cfg) => createHmac('sha256', salt).update(credsOf(cfg)).digest()[0];
+/** One byte of an HMAC-SHA-256 under the salt, with a label ('a' or 'b'): two independent bytes. */
+export const fp8 = (salt, label, cfg) =>
+  createHmac('sha256', salt)
+    .update(`${label}\0${credsOf(cfg)}`)
+    .digest()[0];
+/** The two 8-bit fingerprints kept in /data (1 key in 65 536 looks refused, never the key). */
+export const fpPair = (salt, cfg) => [fp8(salt, 'a', cfg), fp8(salt, 'b', cfg)];
+const samePair = (salt, pair, cfg) => {
+  const mine = fpPair(salt, cfg);
+  return mine[0] === pair[0] && mine[1] === pair[1];
+};
 const isInt = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 
 /** Bounded wait: resolves `fallback` after `ms` if `promise` is slower. */
@@ -98,8 +108,19 @@ export class VoiceRssApp {
     wallNow = () => Date.now(),
     timers = { setTimeout, clearTimeout },
     userAgent = 'gladys-voicerss',
+    newSalt = () => randomBytes(16).toString('hex'),
   }) {
-    Object.assign(this, { gladys, store, createSpeech, logger, now, wallNow, timers, userAgent });
+    Object.assign(this, {
+      gladys,
+      store,
+      createSpeech,
+      logger,
+      now,
+      wallNow,
+      timers,
+      userAgent,
+      newSalt,
+    });
     this.stopped = false;
     // Configuration.
     this.config = null; // readConfig() result once read
@@ -116,7 +137,7 @@ export class VoiceRssApp {
     this.pauseUntil = 0; // monotonic
     this.pauseStep = 0;
     this.pauseKind = 'paused'; // 'paused' (429, 5xx) or 'quota'
-    this.refused = null; // { salt, fp } (persisted)
+    this.refused = null; // { salt, fp: [byte, byte] } (persisted)
     this.refusedFull = null; // sha256 of the refused key, this process only
     this.succeeded = null; // the key of the last success, to drop a stale refusal
     // Requests.
@@ -296,11 +317,14 @@ export class VoiceRssApp {
       refused &&
       typeof refused.salt === 'string' &&
       /^[0-9a-f]{32}$/.test(refused.salt) &&
-      isInt(refused.fp, 0, 255)
+      Array.isArray(refused.fp) &&
+      refused.fp.length === 2 &&
+      isInt(refused.fp[0], 0, 255) &&
+      isInt(refused.fp[1], 0, 255)
     ) {
       // A key that succeeded since the start lifts a refusal read late.
-      const lifted = this.succeeded && fp8(refused.salt, this.succeeded) === refused.fp;
-      if (!lifted) this.refused = { salt: refused.salt, fp: refused.fp };
+      const lifted = this.succeeded && samePair(refused.salt, refused.fp, this.succeeded);
+      if (!lifted) this.refused = { salt: refused.salt, fp: [...refused.fp] };
     }
     this.storeReady = true;
     this.save();
@@ -319,7 +343,7 @@ export class VoiceRssApp {
               kind: this.pauseKind,
             }
           : null,
-      refused: this.refused ? { ...this.refused } : null,
+      refused: this.refused ? { salt: this.refused.salt, fp: [...this.refused.fp] } : null,
     };
   }
 
@@ -349,7 +373,7 @@ export class VoiceRssApp {
 
   isRefused(cfg) {
     if (this.refusedFull) return this.refusedFull === sha256(credsOf(cfg));
-    return Boolean(this.refused) && fp8(this.refused.salt, cfg) === this.refused.fp;
+    return Boolean(this.refused) && samePair(this.refused.salt, this.refused.fp, cfg);
   }
 
   pausedFor() {
@@ -600,8 +624,8 @@ export class VoiceRssApp {
     const notSent = err instanceof SpeechError && err.sent === false;
     if (answered || notSent) this.usage.used = Math.max(0, this.usage.used - 1);
     if (kind === 'refused') {
-      const salt = randomBytes(16).toString('hex');
-      this.refused = { salt, fp: fp8(salt, cfg) };
+      const salt = this.newSalt();
+      this.refused = { salt, fp: fpPair(salt, cfg) };
       this.refusedFull = sha256(credsOf(cfg));
       this.succeeded = null;
     } else if (kind === 'throttled' || kind === 'unavailable') {
@@ -609,12 +633,14 @@ export class VoiceRssApp {
       const asked = Number.isFinite(err.retryAfterMs)
         ? Math.min(err.retryAfterMs, RETRY_AFTER_MAX_MS)
         : 0;
-      this.pauseUntil = this.now() + Math.max(this.pauseStep, asked);
-      this.pauseKind = 'paused';
+      // Never shorter than a pause already running (a quota pause of 6 h stays).
+      const until = this.now() + Math.max(this.pauseStep, asked);
+      if (until > this.pauseUntil || this.pausedFor() === 0) this.pauseKind = 'paused';
+      this.pauseUntil = Math.max(this.pauseUntil, until);
     } else if (kind === 'quota') {
       // The reset hour of VoiceRSS is not documented: 1 h, then 2 h, 4 h, 6 h.
       this.pauseStep = Math.min(Math.max(this.pauseStep * 2, QUOTA_PAUSE_MS), RETRY_AFTER_MAX_MS);
-      this.pauseUntil = this.now() + this.pauseStep;
+      this.pauseUntil = Math.max(this.pauseUntil, this.now() + this.pauseStep);
       this.pauseKind = 'quota';
     }
     this.outcome = kind;

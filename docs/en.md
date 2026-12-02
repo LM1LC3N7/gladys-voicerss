@@ -70,9 +70,9 @@ The status of the Configuration screen says why:
 
 - **VoiceRSS refused this API key** (VoiceRSS answered "The API key is not available" or "The account is
   inactive"): nothing more is sent with it, even after a restart (once `/data` is read), until you enter another
-  key or the **Test** button succeeds (it sends anyway). `/data` keeps only 8 bits of a salted hash of the
-  refused key, never the key: after a restart, another key has 1 chance in 256 to look refused; the Test button
-  then clears it.
+  key or the **Test** button succeeds (it sends anyway). `/data` keeps only two 8-bit fingerprints (different labels) of a salted
+  hash of the refused key, never the key: after a restart, another key has 1 chance in 65,536 to look refused;
+  the Test button then clears it. While the integration runs, the refused key is compared in memory only.
 - **The daily requests of the plan are used up, or the subscription expired** (VoiceRSS says so): no request for
   1 hour, then 2, 4 and 6 hours if it goes on; the Test button waits too. The pause is kept in `/data` across a
   restart; a success ends it.

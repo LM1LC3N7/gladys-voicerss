@@ -454,5 +454,35 @@
     "file": "src/voicerss.js",
     "from": "['is not specified', 'invalid', 'missing_parameter'],",
     "to": "['is not specified', 'refused', 'missing_parameter'],"
+  },
+  {
+    "name": "refusal on the first fingerprint only",
+    "file": "src/app.js",
+    "from": "return mine[0] === pair[0] && mine[1] === pair[1];",
+    "to": "return mine[0] === pair[0];"
+  },
+  {
+    "name": "second fingerprint made of the same label",
+    "file": "src/app.js",
+    "from": "fp8(salt, 'b', cfg)]",
+    "to": "fp8(salt, 'a', cfg)]"
+  },
+  {
+    "name": "old one-byte refusal in /data read",
+    "file": "src/app.js",
+    "from": "Array.isArray(refused.fp) &&\n      refused.fp.length === 2 &&\n      isInt(refused.fp[0], 0, 255) &&\n      isInt(refused.fp[1], 0, 255)",
+    "to": "true"
+  },
+  {
+    "name": "late 429 shortens a quota pause",
+    "file": "src/app.js",
+    "from": "this.pauseUntil = Math.max(this.pauseUntil, until);",
+    "to": "this.pauseUntil = until;"
+  },
+  {
+    "name": "late 429 turns a quota pause into a short one",
+    "file": "src/app.js",
+    "from": "if (until > this.pauseUntil || this.pausedFor() === 0) this.pauseKind = 'paused';",
+    "to": "this.pauseKind = 'paused';"
   }
 ]

@@ -77,6 +77,7 @@ export async function makeApp({
   clock = testClock({ start: START }),
   gladys = createFakeGladys({ selector: SELECTOR, config }),
   connect = true,
+  newSalt,
 } = {}) {
   const logger = memoryLogger();
   const app = new VoiceRssApp({
@@ -88,6 +89,7 @@ export async function makeApp({
     wallNow: clock.now,
     timers: clock.timers,
     userAgent: 'gladys-voicerss/test',
+    ...(newSalt ? { newSalt } : {}),
   });
   if (connect) {
     await app.start();

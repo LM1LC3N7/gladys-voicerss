@@ -171,7 +171,8 @@ test('a key refused by VoiceRSS: kept refused across a restart, a new key is tri
   const saved = JSON.stringify(store.data);
   assert.ok(!saved.includes(KEY));
   assert.match(store.data.refused.salt, /^[0-9a-f]{32}$/);
-  assert.ok(Number.isInteger(store.data.refused.fp) && store.data.refused.fp <= 255);
+  assert.equal(store.data.refused.fp.length, 2);
+  assert.ok(store.data.refused.fp.every((b) => Number.isInteger(b) && b >= 0 && b <= 255));
   // Saving the same keys again changes nothing.
   await first.gladys.fake.configUpdated({ ...CONFIG });
   await first.gladys.fake.ttsSynthesize('Hello 3', 'en');
@@ -701,7 +702,7 @@ test('a new key sharing the 8-bit fingerprint of a refused one is still tried (s
   const base = {};
   let twin;
   for (const key of candidates()) {
-    if (key !== KEY && fp8(salt, { ...base, key }) === fp) {
+    if (key !== KEY && fp8(salt, 'a', { ...base, key }) === fp[0]) {
       twin = key;
       break;
     }
@@ -713,15 +714,113 @@ test('a new key sharing the 8-bit fingerprint of a refused one is still tried (s
   assert.equal(api.calls.length, 2);
 });
 
-test('brute force: the 8-bit fingerprint points at about 1 key in 256, never at one key', () => {
+test('after a restart, a key sharing only the first fingerprint is tried; the same key stays refused', async () => {
   const salt = '0123456789abcdef0123456789abcdef';
   const base = {};
-  const target = fp8(salt, { ...base, key: KEY });
+  let twin;
+  for (const key of candidates()) {
+    if (
+      key !== KEY &&
+      fp8(salt, 'a', { ...base, key }) === fp8(salt, 'a', { ...base, key: KEY }) &&
+      fp8(salt, 'b', { ...base, key }) !== fp8(salt, 'b', { ...base, key: KEY })
+    ) {
+      twin = key;
+      break;
+    }
+  }
+  assert.ok(twin, 'a key matching the first byte only exists');
+  const store = createMemoryStore({
+    refused: { salt, fp: [fp8(salt, 'a', { key: KEY }), fp8(salt, 'b', { key: KEY })] },
+  });
+  const api = fakeSpeech(() => ({ audio: MP3 }));
+  const same = await makeApp({ store, api });
+  assert.equal((await same.gladys.fake.ttsSynthesize('Hello', 'en')).success, false);
+  assert.equal(api.calls.length, 0, 'the same key: refused, nothing sent');
+  await same.app.stop();
+  const other = await makeApp({ store, api, config: { ...CONFIG, api_key: twin } });
+  assert.equal((await other.gladys.fake.ttsSynthesize('Hello', 'en')).success, true);
+  assert.equal(api.calls.length, 1, 'a key matching one byte only is tried');
+  await other.app.stop();
+});
+
+test('a refusal kept in /data with one fingerprint only (old format) is ignored', async () => {
+  const salt = '0123456789abcdef0123456789abcdef';
+  const store = createMemoryStore({ refused: { salt, fp: fp8(salt, 'a', { key: KEY }) } });
+  const api = fakeSpeech(() => ({ audio: MP3 }));
+  const { gladys, app } = await makeApp({ store, api });
+  assert.equal(app.refused, null);
+  assert.equal(app.storeReady, true, '/data read, the old refusal dropped');
+  assert.equal(store.data.refused, null, 'and rewritten without it');
+  assert.equal((await gladys.fake.ttsSynthesize('Hello', 'en')).success, true);
+  assert.equal(api.calls.length, 1);
+});
+
+test('a late 429 never shortens a quota pause', async () => {
+  const api = fakeSpeech(quota);
+  const { gladys, app, clock } = await makeApp({ api });
+  await gladys.fake.ttsSynthesize('Hello', 'en');
+  for (const wait of [HOUR, 2 * HOUR]) {
+    await clock.advance(wait + SECOND);
+    await gladys.fake.ttsSynthesize('Hello', 'en');
+  }
+  assert.equal(app.pauseStep, 4 * HOUR);
+  const until = app.pauseUntil;
+  assert.equal(app.pauseKind, 'quota');
+  // A request already in flight answers 429 during the quota pause.
+  app.failed(new SpeechError('throttled', { status: 429, code: 'HTTP 429' }), { key: KEY });
+  assert.equal(app.pauseUntil, until, 'the quota pause is kept');
+  assert.equal(app.pauseKind, 'quota');
+  await clock.advance(3 * HOUR);
+  assert.ok(app.pausedFor() > 0, 'still paused after the 1 h of a 429');
+});
+
+test('fixed salt, a key matching both fingerprints: tried in the process, refused after a restart', async () => {
+  const salt = 'fedcba9876543210fedcba9876543210';
+  const pair = (key) => [fp8(salt, 'a', { key }), fp8(salt, 'b', { key })];
+  const [a, b] = pair(KEY);
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let twin;
+  search: for (const w of abc)
+    for (const x of abc)
+      for (const y of abc)
+        for (const z of abc) {
+          const key = `${KEY.slice(0, 28)}${w}${x}${y}${z}`;
+          const [ka, kb] = pair(key);
+          if (key !== KEY && ka === a && kb === b) {
+            twin = key;
+            break search;
+          }
+        }
+  assert.ok(twin, 'a key matching both bytes exists among 1.6 million');
+  const store = createMemoryStore();
+  const api = fakeSpeech(refused);
+  const { gladys, app } = await makeApp({ store, api, newSalt: () => salt });
+  await gladys.fake.ttsSynthesize('Hello', 'en');
+  assert.deepEqual(store.data.refused, { salt, fp: [a, b] });
+  api.answer = () => ({ audio: MP3 });
+  await gladys.fake.configUpdated({ ...CONFIG, api_key: twin });
+  assert.equal((await gladys.fake.ttsSynthesize('Hello', 'en')).success, true);
+  assert.equal(api.calls.length, 2, 'in the process the full hash tells the keys apart');
+  await app.stop();
+  // After a restart only the fingerprints are left: the 1 in 65 536 case.
+  const stored = createMemoryStore({ refused: { salt, fp: [a, b] } });
+  const again = await makeApp({ store: stored, api, config: { ...CONFIG, api_key: twin } });
+  assert.equal(again.app.refused.salt, salt);
+  assert.equal(api.calls.length, 2);
+  assert.equal((await again.gladys.fake.ttsSynthesize('Hello', 'en')).success, false);
+  assert.equal(api.calls.length, 2, 'both fingerprints match: refused, the Test button clears it');
+  await again.app.stop();
+});
+
+test('brute force: an 8-bit fingerprint points at about 1 key in 256, never at one key', () => {
+  const salt = '0123456789abcdef0123456789abcdef';
+  const base = {};
+  const target = fp8(salt, 'a', { ...base, key: KEY });
   let n = 0;
   let matches = 0;
   for (const key of candidates()) {
     n += 1;
-    if (fp8(salt, { ...base, key }) === target) matches += 1;
+    if (fp8(salt, 'a', { ...base, key }) === target) matches += 1;
   }
   // About n / 256 = 69 keys fit the fingerprint: it tells nothing of the key.
   assert.ok(matches > n / 256 / 2 && matches < (n / 256) * 2, `${matches} of ${n}`);

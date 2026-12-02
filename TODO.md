@@ -65,10 +65,15 @@
   exceeded" / "subscription is expired" pause (1 h doubled up to 6 h: the
   VoiceRSS reset hour is unknown); the others are "invalid" with a fixed code.
   A 401/403 without such a text is "denied", never a refusal.
-- **Refused key**: 8 bits of an HMAC-SHA-256 under a random salt in `/data`
-  (never the key; the full hash stays in memory only). After a restart,
-  another key collides with probability 1/256; the Test button clears it. In
-  the same process, a new key is compared with the full hash: always tried.
+- **Refused key**: two 8-bit fingerprints (labels `a` and `b`) of an HMAC-SHA-256
+  under a random salt in `/data` (never the key; the full hash stays in
+  memory only, never in `/data` nor a log). After a restart, refused only if
+  both match: another key collides with probability 1/65,536; the Test button
+  clears it. A one-fingerprint `/data` of an older version is ignored. In the
+  same process, a new key is compared with the full hash: always tried.
+  A 429/5xx pause never shortens a longer pause already running (quota).
+- **/data unreadable at start**: the daily counter restarts from 0 (alarm
+  before quota, status "not saved"); a free key has no billing: accepted.
 - **Pause** after 429/5xx: 60 s doubled up to 1 h, a `Retry-After` honored up
   to 6 h; on every path, the Test button included.
 - **Voices**: one select per Gladys language (its variants: fr-fr, fr-ca,

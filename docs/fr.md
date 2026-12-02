@@ -78,8 +78,9 @@ Le statut de l’écran Configuration dit pourquoi :
 - **VoiceRSS a refusé cette clé d’API** (VoiceRSS a répondu « The API key is not available » ou « The account is
   inactive ») : plus rien n’est envoyé avec elle, même après un redémarrage (une fois `/data` lu), tant que vous
   ne saisissez pas une autre clé ou que le bouton **Tester** ne réussit pas (il envoie quand même). `/data` ne
-  garde que 8 bits d’une empreinte salée de la clé refusée, jamais la clé : après un redémarrage, une autre clé a
-  1 chance sur 256 de sembler refusée ; le bouton Tester l’efface alors.
+  garde que deux empreintes de 8 bits (étiquettes différentes) d’une empreinte salée de la clé refusée, jamais la
+  clé : après un redémarrage, une autre clé a 1 chance sur 65 536 de sembler refusée ; le bouton Tester l’efface
+  alors. Tant que l’intégration tourne, la clé refusée n’est comparée qu’en mémoire.
 - **Les requêtes quotidiennes de l’offre sont épuisées, ou l’abonnement a expiré** (VoiceRSS le dit) : aucune
   requête pendant 1 heure, puis 2, 4 et 6 heures si cela continue ; le bouton Tester attend aussi. La pause est
   gardée dans `/data` au redémarrage ; un succès la termine.
