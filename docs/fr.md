@@ -1,67 +1,101 @@
-# Template de démonstration
+# VoiceRSS
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Donne à Gladys les voix de **VoiceRSS** pour ses annonces (l’action de scène « Jouer une notification ») et la
+réponse de l’assistant vocal, avec **votre propre clé d’API VoiceRSS** (offre gratuite : 350 requêtes par jour).
+Non officielle : sans lien avec VoiceRSS.
 
-## Ce que vous obtenez
+Cette intégration n’a encore jamais été testée avec une vraie clé VoiceRSS : elle a été écrite d’après la
+documentation de l’API VoiceRSS ([voicerss.org/api](https://www.voicerss.org/api/)) et testée contre une imitation
+locale de cette API.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Ce qu’elle fait
+
+Gladys envoie un texte (2 000 caractères au plus) et la langue de l’utilisateur. L’intégration choisit la voix
+que vous avez retenue pour cette langue (français, anglais ou allemand ; sinon la voix « Langue si inconnue »),
+demande à VoiceRSS un clip MP3 (24 kHz, 16 bits, mono) et le remet à Gladys, qui le joue sur vos enceintes.
+
+Gladys elle-même parle français, anglais et allemand. Pour une autre langue (espagnol, italien, néerlandais,
+polonais, japonais… 49 langues et 100 voix en tout), choisissez-la dans **Toutes les annonces avec cette voix** :
+chaque annonce est alors dite par cette voix, quelle que soit la langue envoyée par Gladys ; écrivez les textes
+de vos scènes dans sa langue.
+
+Ensuite, dans Gladys, ouvrez **Intégrations → Intelligence artificielle**, carte **Voix**, et choisissez
+**VoiceRSS**.
+
+Limites de Gladys elle-même (pas de cette intégration) : le clip est servi aux enceintes de votre réseau local,
+et la réponse de l’assistant vocal reste en texte dans une page HTTPS (voir la documentation de Gladys).
+
+## Ce que ça coûte
+
+VoiceRSS compte des **requêtes par jour** ([offres](https://www.voicerss.org/pricing/), décembre 2026) : l’**offre
+gratuite** donne 350 requêtes par jour ; Advanced 1 000 (5 USD par mois), Premium 5 500 (15 USD)… Une annonce est
+une requête, quelle que soit sa longueur (100 Ko de texte au plus pour VoiceRSS, 2 000 caractères venant de
+Gladys).
+
+Pour rester dans le quota :
+
+- **Limite quotidienne** (350 requêtes par défaut, l’offre gratuite) : comptée en mémoire avant le départ de
+  chaque requête, et écrite dans `/data` (écriture attendue 1 s au plus) ; une fois atteinte, plus rien n’est
+  envoyé avant le jour suivant (UTC) ou une limite plus haute. VoiceRSS ne dit pas à quelle heure commence sa
+  propre journée : gardez une marge. Une requête peut-être comptée (pas de réponse, connexion coupée, clip
+  inutilisable) reste comptée ; une requête à laquelle VoiceRSS a répondu par une erreur est rendue. Une annonce
+  n’est jamais bloquée par `/data` (retardée de 3 s au plus) : quand il n’est pas encore lu (2 s au plus), en
+  lecture seule ou lent, la requête part quand même et le statut dit « le compteur quotidien n’est pas
+  enregistré : le plafond n’est garanti que jusqu’au prochain redémarrage » (la pause et un refus qui y sont
+  gardés peuvent aussi être inconnus). Une coupure de courant ou un plantage au mauvais moment peut perdre le
+  compte d’une requête.
+- Le même texte avec la même voix est rejoué depuis la mémoire (24 heures, 20 clips), sans le redemander ;
+  demandé plusieurs fois à la fois (une scène qui annonce sur plusieurs enceintes), il fait une seule requête
+  dont la réponse sert à toutes.
+- Au plus 2 requêtes à la fois et 8 en attente ; au-delà au même moment, refus (« Trop d’annonces »).
+- Pas de nouvel essai : une requête échouée n’est pas renvoyée par l’intégration (un renvoi coûterait une
+  requête de plus).
+- Le bouton Tester compte pour une requête.
+
+## Obtenir la clé d’API
+
+1. Créez un compte gratuit sur [voicerss.org](https://www.voicerss.org) (Register).
+2. Une fois connecté, copiez la **clé d’API** (API key) affichée sur la page de votre compte.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+| Champ                                 | Rôle                                                                                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clé d’API                             | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à VoiceRSS (dans le corps d’une requête HTTPS, jamais dans une adresse). |
+| Voix française / anglaise / allemande | La voix de chaque langue, parmi ses variantes (France, Canada, Suisse ; États-Unis, Royaume-Uni… ; Allemagne, Autriche…).                     |
+| Toutes les annonces avec cette voix   | « Non » par défaut ; sinon l’une des 100 voix, utilisée pour toutes les annonces.                                                             |
+| Langue si inconnue                    | La voix utilisée quand Gladys n’envoie pas de langue ou en envoie une autre.                                                                  |
+| Débit de parole                       | De -10 (le plus lent) à 10 (le plus rapide) ; 0 est le débit normal.                                                                          |
+| Limite quotidienne (requêtes)         | 1 à 1 000 000 ; 350 par défaut (l’offre gratuite).                                                                                            |
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+Le bouton **Tester la voix** demande à VoiceRSS une courte phrase (une requête) avec les réglages enregistrés et
+dit combien de temps cela a pris. Rien n’est joué.
 
-## Actions
+## Quand quelque chose ne va pas
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+Le statut de l’écran Configuration dit pourquoi :
 
-## Scènes
+- **VoiceRSS a refusé cette clé d’API** (VoiceRSS a répondu « The API key is not available » ou « The account is
+  inactive ») : plus rien n’est envoyé avec elle, même après un redémarrage (une fois `/data` lu), tant que vous
+  ne saisissez pas une autre clé ou que le bouton **Tester** ne réussit pas (il envoie quand même). `/data` ne
+  garde que 8 bits d’une empreinte salée de la clé refusée, jamais la clé : après un redémarrage, une autre clé a
+  1 chance sur 256 de sembler refusée ; le bouton Tester l’efface alors.
+- **Les requêtes quotidiennes de l’offre sont épuisées, ou l’abonnement a expiré** (VoiceRSS le dit) : aucune
+  requête pendant 1 heure, puis 2, 4 et 6 heures si cela continue ; le bouton Tester attend aussi. La pause est
+  gardée dans `/data` au redémarrage ; un succès la termine.
+- **Ralentir / VoiceRSS a échoué** (HTTP 429 ou 5xx) : aucune requête pendant 60 s, puis 2, 4… minutes jusqu’à
+  1 heure si cela continue (plus longtemps quand VoiceRSS le demande avec `Retry-After`, 6 heures au plus).
+  Gardée dans `/data` aussi.
+- **VoiceRSS a refusé la requête (HTTP 401 ou 403)** sans texte d’erreur de VoiceRSS : pas pris pour un refus de
+  la clé ; l’annonce suivante essaie de nouveau.
+- **VoiceRSS a refusé la requête** (langue non prise en charge, texte trop long, autre erreur) : seul un code
+  court est affiché (`language`, `too_long`, `unknown_error`…), jamais la réponse elle-même.
+- **Injoignable, ou connexion coupée** : une coupure après le départ de la requête reste comptée.
+- **Pas de réponse à temps** : Gladys attend 30 s ; l’intégration abandonne à 25 s.
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+## Confidentialité
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
-
-## Tableau de bord
-
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
-
-## Dépannage
-
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+Le texte à dire est envoyé à VoiceRSS. L’intégration ne l’écrit jamais dans les journaux ni dans `/data` (seule
+sa longueur) ; les clips restent en mémoire seulement. La clé voyage dans le corps d’une requête HTTPS POST, pas
+dans l’adresse : elle n’apparaît ni dans une adresse, ni dans le journal d’un proxy, ni dans un message d’erreur.
+Une redirection depuis l’adresse de VoiceRSS n’est jamais suivie : la clé ne va nulle part ailleurs.

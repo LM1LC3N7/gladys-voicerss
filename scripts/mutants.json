@@ -1,0 +1,458 @@
+[
+  {
+    "name": "refused keys sent again",
+    "file": "src/app.js",
+    "from": "if (!allowRefused && this.isRefused(cfg)) throw",
+    "to": "if (false) throw"
+  },
+  {
+    "name": "no pause after a throttling",
+    "file": "src/app.js",
+    "from": "if (left > 0) throw new Error(t(this.pauseKind",
+    "to": "if (false) throw new Error(t(this.pauseKind"
+  },
+  {
+    "name": "pause never doubled",
+    "file": "src/app.js",
+    "from": "this.pauseStep ? Math.min(this.pauseStep * 2, PAUSE_MAX_MS) : PAUSE_MIN_MS",
+    "to": "PAUSE_MIN_MS"
+  },
+  {
+    "name": "pause doubled without a ceiling",
+    "file": "src/app.js",
+    "from": "Math.min(this.pauseStep * 2, PAUSE_MAX_MS)",
+    "to": "this.pauseStep * 2"
+  },
+  {
+    "name": "Retry-After unbounded",
+    "file": "src/app.js",
+    "from": "Math.min(err.retryAfterMs, RETRY_AFTER_MAX_MS)",
+    "to": "err.retryAfterMs"
+  },
+  {
+    "name": "far future pause from /data accepted",
+    "file": "src/app.js",
+    "from": "if (left > 0 && left <= RETRY_AFTER_MAX_MS) {",
+    "to": "if (left > 0) {"
+  },
+  {
+    "name": "daily limit not checked",
+    "file": "src/app.js",
+    "from": "if (this.usage.used + 1 > cfg.dailyLimit) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "refunded on a timeout",
+    "file": "src/app.js",
+    "from": "if (answered || notSent) this.usage.used",
+    "to": "if (true) this.usage.used"
+  },
+  {
+    "name": "clip read without bound",
+    "file": "src/voicerss.js",
+    "from": "if (size + value.length > max) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "no deadline on the request",
+    "file": "src/app.js",
+    "from": "const timer = this.timers.setTimeout(() => controller.abort(), left);",
+    "to": "const timer = undefined;"
+  },
+  {
+    "name": "queue unbounded",
+    "file": "src/app.js",
+    "from": "if (this.waiting.length >= MAX_WAITING)",
+    "to": "if (false)"
+  },
+  {
+    "name": "in flight unbounded",
+    "file": "src/app.js",
+    "from": "if (this.inFlight < MAX_IN_FLIGHT) {",
+    "to": "if (true) {"
+  },
+  {
+    "name": "/data written before it was read",
+    "file": "src/app.js",
+    "from": "    if (!this.storeReady) return Promise.resolve(false);\n",
+    "to": ""
+  },
+  {
+    "name": "second read of /data while one hangs",
+    "file": "src/app.js",
+    "from": "if (this.loading || this.storeReady || this.stopped) return this.loading;",
+    "to": "if (this.storeReady || this.stopped) return this.loading;"
+  },
+  {
+    "name": "/data read once only",
+    "file": "src/app.js",
+    "from": "          this.loadStore();\n        }, STORE_RETRY_MS);",
+    "to": "        }, STORE_RETRY_MS);"
+  },
+  {
+    "name": "first /data read not awaited",
+    "file": "src/app.js",
+    "from": "waits.push(within(this.firstLoad, STORE_LOAD_BUDGET_MS, this.timers));",
+    "to": "void 0;"
+  },
+  {
+    "name": "getConfig retried once",
+    "file": "src/app.js",
+    "from": "this.refreshConfig(Math.min(delay * 2, CONFIG_RETRY_MAX_MS));",
+    "to": "void 0;"
+  },
+  {
+    "name": "getConfig retried without spacing growth",
+    "file": "src/app.js",
+    "from": "this.refreshConfig(Math.min(delay * 2, CONFIG_RETRY_MAX_MS));",
+    "to": "this.refreshConfig(delay);"
+  },
+  {
+    "name": "client kept after a key change",
+    "file": "src/app.js",
+    "from": "if (!this.client || this.clientKey !== key) {",
+    "to": "if (!this.client) {"
+  },
+  {
+    "name": "new keys blocked by an old refusal",
+    "file": "src/app.js",
+    "from": "if (this.refusedFull) return this.refusedFull === sha256(credsOf(cfg));",
+    "to": "if (this.refusedFull) return true;"
+  },
+  {
+    "name": "success does not lift the refusal",
+    "file": "src/app.js",
+    "from": "    this.refused = null;\n    this.refusedFull = null;\n    this.succeeded",
+    "to": "    this.succeeded"
+  },
+  {
+    "name": "Test button blocked by a refusal",
+    "file": "src/app.js",
+    "from": "      allowRefused: true,",
+    "to": "      allowRefused: false,"
+  },
+  {
+    "name": "status sent at every call",
+    "file": "src/app.js",
+    "from": "if (id === this.lastStatus) return;",
+    "to": ""
+  },
+  {
+    "name": "cache key without the voice",
+    "file": "src/app.js",
+    "from": "const cacheKey = (voice, rate, text) => sha256(JSON.stringify([voice, rate, text]));",
+    "to": "const cacheKey = (voice, rate, text) => sha256(JSON.stringify([rate, text]));"
+  },
+  {
+    "name": "cache never expires",
+    "file": "src/app.js",
+    "from": "if (this.now() - hit.at > CACHE_TTL_MS) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "cache unbounded",
+    "file": "src/app.js",
+    "from": "if (this.cache.size <= CACHE_MAX_ENTRIES && this.cacheChars <= CACHE_MAX_CHARS) break;",
+    "to": "break;"
+  },
+  {
+    "name": "form body built by hand (a text adds a parameter)",
+    "file": "src/voicerss.js",
+    "from": "  }).toString();\n}",
+    "to": "  }).toString() + '&key=' + key;\n}"
+  },
+  {
+    "name": "control characters kept",
+    "file": "src/app.js",
+    "from": ".replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/g, ' ')",
+    "to": ""
+  },
+  {
+    "name": "timeout of the waiters removed",
+    "file": "src/app.js",
+    "from": "          reject(new Error(t('timeout', lang)));",
+    "to": "          void 0;"
+  },
+  {
+    "name": "stop leaves the store timer",
+    "file": "src/app.js",
+    "from": "for (const timer of [this.configTimer, this.storeTimer]) this.timers.clearTimeout(timer);",
+    "to": "void 0;"
+  },
+  {
+    "name": "day never rolls",
+    "file": "src/app.js",
+    "from": "if (day > this.usage.day) this.usage = { day, used: 0 };",
+    "to": "if (false) this.usage = { day, used: 0 };"
+  },
+  {
+    "name": "identical requests not shared",
+    "file": "src/app.js",
+    "from": "    if (inFlight) return inFlight;\n",
+    "to": ""
+  },
+  {
+    "name": "gate not checked after the queue (R2)",
+    "file": "src/app.js",
+    "from": "      this.gate(cfg, lang, { allowRefused });\n",
+    "to": "\n"
+  },
+  {
+    "name": "fixed salt (R4)",
+    "file": "src/app.js",
+    "from": "randomBytes(16).toString('hex')",
+    "to": "'0'.repeat(32)"
+  },
+  {
+    "name": "another day counted (R9)",
+    "file": "src/app.js",
+    "from": "usage.day >= this.usage.day &&",
+    "to": "true &&"
+  },
+  {
+    "name": "8-bit fingerprint only in memory (R11)",
+    "file": "src/app.js",
+    "from": "if (this.refusedFull) return this.refusedFull === sha256(credsOf(cfg));",
+    "to": "if (false) return false;"
+  },
+  {
+    "name": "quota pause not doubled",
+    "file": "src/app.js",
+    "from": "Math.max(this.pauseStep * 2, QUOTA_PAUSE_MS)",
+    "to": "QUOTA_PAUSE_MS"
+  },
+  {
+    "name": "/data not saved not said",
+    "file": "src/app.js",
+    "from": "(!this.storeReady || this.persisted === false) &&",
+    "to": "false &&"
+  },
+  {
+    "name": "failed write not flagged",
+    "file": "src/app.js",
+    "from": "        this.setPersisted(false);\n        return false;",
+    "to": "        return false;"
+  },
+  {
+    "name": "slow write not flagged",
+    "file": "src/app.js",
+    "from": "      if (!saved) this.setPersisted(false);\n",
+    "to": ""
+  },
+  {
+    "name": "stop during the write ignored",
+    "file": "src/app.js",
+    "from": "      if (!saved) this.setPersisted(false);\n      if (this.stopped) throw new Error(t('stopped', lang));",
+    "to": "      if (!saved) this.setPersisted(false);"
+  },
+  {
+    "name": "count written after the answer",
+    "file": "src/app.js",
+    "from": "const saved = await within(this.save(), SAVE_BUDGET_MS, this.timers, false);",
+    "to": "const saved = true;"
+  },
+  {
+    "name": "limit not counted in memory before sending",
+    "file": "src/app.js",
+    "from": "      this.usage.used += 1;\n      const saved",
+    "to": "      const saved"
+  },
+  {
+    "name": "directory not synced after the rename (P6)",
+    "file": "src/store.js",
+    "from": "        await dir.sync();\n",
+    "to": ""
+  },
+  {
+    "name": "403 taken as a refusal",
+    "file": "src/voicerss.js",
+    "from": "if (status === 401 || status === 403) {\n    return new SpeechError('denied'",
+    "to": "if (status === 401 || status === 403) {\n    return new SpeechError('refused'"
+  },
+  {
+    "name": "unknown key not a refusal",
+    "file": "src/voicerss.js",
+    "from": "['the api key is not available', 'refused', 'key_unknown'],",
+    "to": "['the api key is not available', 'invalid', 'key_unknown'],"
+  },
+  {
+    "name": "429 without a pause",
+    "file": "src/voicerss.js",
+    "from": "if (status === 429) {\n    return new SpeechError('throttled'",
+    "to": "if (status === 429) {\n    return new SpeechError('invalid'"
+  },
+  {
+    "name": "redirect followed",
+    "file": "src/voicerss.js",
+    "from": "redirect: 'manual',",
+    "to": "redirect: 'follow',"
+  },
+  {
+    "name": "declared length not checked",
+    "file": "src/voicerss.js",
+    "from": "if (Number.isFinite(length) && length > MAX_AUDIO_BYTES) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "refused connection counted as sent",
+    "file": "src/voicerss.js",
+    "from": "sent: !NOT_SENT.has(code)",
+    "to": "sent: true"
+  },
+  {
+    "name": "cut connection taken as never sent",
+    "file": "src/voicerss.js",
+    "from": "sent: !NOT_SENT.has(code)",
+    "to": "sent: false"
+  },
+  {
+    "name": "not MP3 accepted",
+    "file": "src/voicerss.js",
+    "from": "if (!looksLikeMp3(audio)) throw",
+    "to": "if (false) throw"
+  },
+  {
+    "name": "foreign error code shown",
+    "file": "src/voicerss.js",
+    "from": "typeof code === 'string' && /^[A-Z_]{2,40}$/.test(code) ? code : 'network'",
+    "to": "code ?? 'network'"
+  },
+  {
+    "name": "key not refused when malformed",
+    "file": "src/config.js",
+    "from": "if (!KEY.test(key)) return",
+    "to": "if (false) return"
+  },
+  {
+    "name": "override voice not checked",
+    "file": "src/config.js",
+    "from": "if (override.bad) return",
+    "to": "if (false) return"
+  },
+  {
+    "name": "quota text not a pause",
+    "file": "src/voicerss.js",
+    "from": "['requests count limitation is exceeded', 'quota', 'quota'],",
+    "to": "['requests count limitation is exceeded', 'invalid', 'quota'],"
+  },
+  {
+    "name": "quota pause without a ceiling",
+    "file": "src/app.js",
+    "from": "Math.max(this.pauseStep * 2, QUOTA_PAUSE_MS), RETRY_AFTER_MAX_MS)",
+    "to": "Math.max(this.pauseStep * 2, QUOTA_PAUSE_MS), 1e12)"
+  },
+  {
+    "name": "quota pause kind not kept in /data",
+    "file": "src/app.js",
+    "from": "if (pause.kind === 'quota' && left > 0) this.pauseKind = 'quota';",
+    "to": ""
+  },
+  {
+    "name": "voice read before the queue (R1 B1)",
+    "file": "src/app.js",
+    "from": "  async run({ text, pick, lang, deadline, allowRefused = false }) {\n",
+    "to": "  async run({ text, pick: pick0, lang, deadline, allowRefused = false }) {\n    const early = pick0(this.config);\n    const pick = () => early;\n"
+  },
+  {
+    "name": "error text read in the middle of an answer",
+    "file": "src/voicerss.js",
+    "from": "const ERROR_PREFIX = /^\\s*ERROR\\s*:/i;",
+    "to": "const ERROR_PREFIX = /ERROR\\s*:/i;"
+  },
+  {
+    "name": "Test button past the limit (R1 I1)",
+    "file": "src/app.js",
+    "from": "if (this.usage.used + 1 > cfg.dailyLimit) {",
+    "to": "if (!allowRefused && this.usage.used + 1 > cfg.dailyLimit) {"
+  },
+  {
+    "name": "day rolls backwards (R1 M1)",
+    "file": "src/app.js",
+    "from": "if (day > this.usage.day)",
+    "to": "if (day !== this.usage.day)"
+  },
+  {
+    "name": "later day in /data dropped (R1 M1)",
+    "file": "src/app.js",
+    "from": "usage.day >= this.usage.day &&",
+    "to": "usage.day === this.usage.day &&"
+  },
+  {
+    "name": "XML-forbidden characters kept (R1 M4)",
+    "file": "src/app.js",
+    "from": ".replace(/[\\uFFFE\\uFFFF]|[\\uD800-\\uDFFF]/gu, ' ')",
+    "to": ""
+  },
+  {
+    "name": "error answer read without bound",
+    "file": "src/voicerss.js",
+    "from": "head = await readBounded(res.body, MAX_ERROR_BYTES, signal, { cut: true });",
+    "to": "head = await readBounded(res.body, MAX_AUDIO_BYTES * 20, signal, { cut: true });"
+  },
+  {
+    "name": "body over 100 KB sent",
+    "file": "src/voicerss.js",
+    "from": "if (Buffer.byteLength(body) > MAX_BODY_BYTES) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "non-string choice taken as the default (R1 S6a)",
+    "file": "src/config.js",
+    "from": "if (value !== undefined && value !== null && typeof value !== 'string') return { bad: true };",
+    "to": ""
+  },
+  {
+    "name": "day far ahead kept (R2 N1)",
+    "file": "src/app.js",
+    "from": "const day = usage.day === nextDay(this.usage.day) ? usage.day : this.usage.day;",
+    "to": "const day = usage.day;"
+  },
+  {
+    "name": "day format not checked (R2 N1)",
+    "file": "src/app.js",
+    "from": "DAY_RE.test(usage.day) &&",
+    "to": "true &&"
+  },
+  {
+    "name": "no gate before the queue (R2 N2)",
+    "file": "src/app.js",
+    "from": "    this.gate(this.config, lang, { allowRefused });\n    await this.acquire",
+    "to": "    await this.acquire"
+  },
+  {
+    "name": "given back on a cut connection",
+    "file": "src/app.js",
+    "from": "if (answered || notSent) this.usage.used",
+    "to": "if (true) this.usage.used"
+  },
+  {
+    "name": "key in the URL",
+    "file": "src/voicerss.js",
+    "from": "res = await fetchImpl(endpoint, {",
+    "to": "res = await fetchImpl(`${endpoint}?key=${key}`, {"
+  },
+  {
+    "name": "inactive account not a refusal",
+    "file": "src/voicerss.js",
+    "from": "['the account is inactive', 'refused', 'account_inactive'],",
+    "to": "['the account is inactive', 'invalid', 'account_inactive'],"
+  },
+  {
+    "name": "rate not bounded",
+    "file": "src/config.js",
+    "from": "const rate = integer(config.speaking_rate, MIN_RATE, MAX_RATE,",
+    "to": "const rate = integer(config.speaking_rate, -1e6, 1e6,"
+  },
+  {
+    "name": "override ignored",
+    "file": "src/config.js",
+    "from": "return config.override ?? config.voices",
+    "to": "return config.voices"
+  },
+  {
+    "name": "not-specified key taken as a refusal",
+    "file": "src/voicerss.js",
+    "from": "['is not specified', 'invalid', 'missing_parameter'],",
+    "to": "['is not specified', 'refused', 'missing_parameter'],"
+  }
+]

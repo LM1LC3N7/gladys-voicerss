@@ -1,177 +1,1191 @@
 {
   "manifest_version": 1,
-  "type": "device",
-  "name": "Demo Devices Template",
+  "type": "tts",
+  "name": "VoiceRSS",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "VoiceRSS text-to-speech for Gladys announcements, 40+ languages, with your own free API key.",
+    "fr": "Synthèse vocale VoiceRSS pour les annonces de Gladys, 40+ langues, avec votre clé d’API gratuite."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/lm1lc3n7/gladys-voicerss:0.1.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/LM1LC3N7/gladys-voicerss/main/cover.png",
+  "categories": ["assistants"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your VoiceRSS account",
+        "fr": "Votre compte VoiceRSS"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "VoiceRSS gives a free API key with 350 requests a day (one request per announcement; a repeated sentence is served from memory). Create an account on voicerss.org, then copy the API key shown on your account page.",
+        "fr": "VoiceRSS donne une clé d’API gratuite avec 350 requêtes par jour (une requête par annonce ; une phrase répétée est resservie de la mémoire). Créez un compte sur voicerss.org, puis copiez la clé d’API affichée sur la page de votre compte."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.voicerss.org/pricing/",
+          "label": {
+            "en": "VoiceRSS plans",
+            "fr": "Offres VoiceRSS"
+          }
+        },
+        {
+          "url": "https://www.voicerss.org/api/",
+          "label": {
+            "en": "VoiceRSS languages and voices",
+            "fr": "Langues et voix de VoiceRSS"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "fr": "Clé d’API"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Kept by Gladys in its database, never shown again, sent only to VoiceRSS (in the body of the request, never in an address).",
+        "fr": "Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à VoiceRSS (dans le corps de la requête, jamais dans une adresse)."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "voice_fr",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "French voice",
+        "fr": "Voix française"
+      },
+      "description": {
+        "en": "The voice of announcements Gladys sends in this language.",
+        "fr": "La voix des annonces que Gladys envoie dans cette langue."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "fr-fr:Bette",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "fr-ca:Emile",
+          "label": {
+            "en": "Emile (French (Canada), female)",
+            "fr": "Emile (Français (Canada), femme)"
+          }
+        },
+        {
+          "value": "fr-ca:Olivia",
+          "label": {
+            "en": "Olivia (French (Canada), female)",
+            "fr": "Olivia (Français (Canada), femme)"
+          }
+        },
+        {
+          "value": "fr-ca:Logan",
+          "label": {
+            "en": "Logan (French (Canada), female)",
+            "fr": "Logan (Français (Canada), femme)"
+          }
+        },
+        {
+          "value": "fr-ca:Felix",
+          "label": {
+            "en": "Felix (French (Canada), male)",
+            "fr": "Felix (Français (Canada), homme)"
+          }
+        },
+        {
+          "value": "fr-fr:Bette",
+          "label": {
+            "en": "Bette (French (France), female)",
+            "fr": "Bette (Français (France), femme)"
+          }
+        },
+        {
+          "value": "fr-fr:Iva",
+          "label": {
+            "en": "Iva (French (France), female)",
+            "fr": "Iva (Français (France), femme)"
+          }
+        },
+        {
+          "value": "fr-fr:Zola",
+          "label": {
+            "en": "Zola (French (France), female)",
+            "fr": "Zola (Français (France), femme)"
+          }
+        },
+        {
+          "value": "fr-fr:Axel",
+          "label": {
+            "en": "Axel (French (France), male)",
+            "fr": "Axel (Français (France), homme)"
+          }
+        },
+        {
+          "value": "fr-ch:Theo",
+          "label": {
+            "en": "Theo (French (Switzerland), male)",
+            "fr": "Theo (Français (Suisse), homme)"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "voice_en",
+      "type": "select",
+      "label": {
+        "en": "English voice",
+        "fr": "Voix anglaise"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "The voice of announcements Gladys sends in this language.",
+        "fr": "La voix des annonces que Gladys envoie dans cette langue."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "en-us:Linda",
+      "options": [
+        {
+          "value": "en-au:Zoe",
+          "label": {
+            "en": "Zoe (English (Australia), female)",
+            "fr": "Zoe (Anglais (Australie), femme)"
+          }
+        },
+        {
+          "value": "en-au:Isla",
+          "label": {
+            "en": "Isla (English (Australia), female)",
+            "fr": "Isla (Anglais (Australie), femme)"
+          }
+        },
+        {
+          "value": "en-au:Evie",
+          "label": {
+            "en": "Evie (English (Australia), female)",
+            "fr": "Evie (Anglais (Australie), femme)"
+          }
+        },
+        {
+          "value": "en-au:Jack",
+          "label": {
+            "en": "Jack (English (Australia), male)",
+            "fr": "Jack (Anglais (Australie), homme)"
+          }
+        },
+        {
+          "value": "en-ca:Rose",
+          "label": {
+            "en": "Rose (English (Canada), female)",
+            "fr": "Rose (Anglais (Canada), femme)"
+          }
+        },
+        {
+          "value": "en-ca:Clara",
+          "label": {
+            "en": "Clara (English (Canada), female)",
+            "fr": "Clara (Anglais (Canada), femme)"
+          }
+        },
+        {
+          "value": "en-ca:Emma",
+          "label": {
+            "en": "Emma (English (Canada), female)",
+            "fr": "Emma (Anglais (Canada), femme)"
+          }
+        },
+        {
+          "value": "en-ca:Mason",
+          "label": {
+            "en": "Mason (English (Canada), male)",
+            "fr": "Mason (Anglais (Canada), homme)"
+          }
+        },
+        {
+          "value": "en-gb:Alice",
+          "label": {
+            "en": "Alice (English (Great Britain), female)",
+            "fr": "Alice (Anglais (Royaume-Uni), femme)"
+          }
+        },
+        {
+          "value": "en-gb:Nancy",
+          "label": {
+            "en": "Nancy (English (Great Britain), female)",
+            "fr": "Nancy (Anglais (Royaume-Uni), femme)"
+          }
+        },
+        {
+          "value": "en-gb:Lily",
+          "label": {
+            "en": "Lily (English (Great Britain), female)",
+            "fr": "Lily (Anglais (Royaume-Uni), femme)"
+          }
+        },
+        {
+          "value": "en-gb:Harry",
+          "label": {
+            "en": "Harry (English (Great Britain), male)",
+            "fr": "Harry (Anglais (Royaume-Uni), homme)"
+          }
+        },
+        {
+          "value": "en-in:Eka",
+          "label": {
+            "en": "Eka (English (India), female)",
+            "fr": "Eka (Anglais (Inde), femme)"
+          }
+        },
+        {
+          "value": "en-in:Jai",
+          "label": {
+            "en": "Jai (English (India), female)",
+            "fr": "Jai (Anglais (Inde), femme)"
+          }
+        },
+        {
+          "value": "en-in:Ajit",
+          "label": {
+            "en": "Ajit (English (India), male)",
+            "fr": "Ajit (Anglais (Inde), homme)"
+          }
+        },
+        {
+          "value": "en-ie:Oran",
+          "label": {
+            "en": "Oran (English (Ireland), male)",
+            "fr": "Oran (Anglais (Irlande), homme)"
+          }
+        },
+        {
+          "value": "en-us:Linda",
+          "label": {
+            "en": "Linda (English (United States), female)",
+            "fr": "Linda (Anglais (États-Unis), femme)"
+          }
+        },
+        {
+          "value": "en-us:Amy",
+          "label": {
+            "en": "Amy (English (United States), female)",
+            "fr": "Amy (Anglais (États-Unis), femme)"
+          }
+        },
+        {
+          "value": "en-us:Mary",
+          "label": {
+            "en": "Mary (English (United States), female)",
+            "fr": "Mary (Anglais (États-Unis), femme)"
+          }
+        },
+        {
+          "value": "en-us:John",
+          "label": {
+            "en": "John (English (United States), male)",
+            "fr": "John (Anglais (États-Unis), homme)"
+          }
+        },
+        {
+          "value": "en-us:Mike",
+          "label": {
+            "en": "Mike (English (United States), male)",
+            "fr": "Mike (Anglais (États-Unis), homme)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "voice_de",
+      "type": "select",
+      "label": {
+        "en": "German voice",
+        "fr": "Voix allemande"
+      },
+      "description": {
+        "en": "The voice of announcements Gladys sends in this language.",
+        "fr": "La voix des annonces que Gladys envoie dans cette langue."
+      },
+      "required": false,
+      "default": "de-de:Hanna",
+      "options": [
+        {
+          "value": "de-at:Lukas",
+          "label": {
+            "en": "Lukas (German (Austria), male)",
+            "fr": "Lukas (Allemand (Autriche), homme)"
+          }
+        },
+        {
+          "value": "de-de:Hanna",
+          "label": {
+            "en": "Hanna (German (Germany), female)",
+            "fr": "Hanna (Allemand (Allemagne), femme)"
+          }
+        },
+        {
+          "value": "de-de:Lina",
+          "label": {
+            "en": "Lina (German (Germany), female)",
+            "fr": "Lina (Allemand (Allemagne), femme)"
+          }
+        },
+        {
+          "value": "de-de:Jonas",
+          "label": {
+            "en": "Jonas (German (Germany), male)",
+            "fr": "Jonas (Allemand (Allemagne), homme)"
+          }
+        },
+        {
+          "value": "de-ch:Tim",
+          "label": {
+            "en": "Tim (German (Switzerland), male)",
+            "fr": "Tim (Allemand (Suisse), homme)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "voice_override",
+      "type": "select",
+      "label": {
+        "en": "Every announcement in this voice",
+        "fr": "Toutes les annonces avec cette voix"
+      },
+      "description": {
+        "en": "For a language Gladys does not offer (Spanish, Italian, Dutch…): every announcement is spoken by this voice, whatever the language Gladys sends. Write the texts of your scenes in its language.",
+        "fr": "Pour une langue que Gladys ne propose pas (espagnol, italien, néerlandais…) : toutes les annonces sont dites par cette voix, quelle que soit la langue envoyée par Gladys. Écrivez les textes de vos scènes dans sa langue."
+      },
+      "required": false,
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": {
+            "en": "No: the voice of each language",
+            "fr": "Non : la voix de chaque langue"
+          }
+        },
+        {
+          "value": "ar-eg:Oda",
+          "label": {
+            "en": "Oda (Arabic (Egypt), female)",
+            "fr": "Oda (Arabe (Égypte), femme)"
+          }
+        },
+        {
+          "value": "ar-sa:Salim",
+          "label": {
+            "en": "Salim (Arabic (Saudi Arabia), male)",
+            "fr": "Salim (Arabe (Arabie saoudite), homme)"
+          }
+        },
+        {
+          "value": "bg-bg:Dimo",
+          "label": {
+            "en": "Dimo (Bulgarian, male)",
+            "fr": "Dimo (Bulgare, homme)"
+          }
+        },
+        {
+          "value": "ca-es:Rut",
+          "label": {
+            "en": "Rut (Catalan, female)",
+            "fr": "Rut (Catalan, femme)"
+          }
+        },
+        {
+          "value": "zh-cn:Luli",
+          "label": {
+            "en": "Luli (Chinese (China), female)",
+            "fr": "Luli (Chinois (Chine), femme)"
+          }
+        },
+        {
+          "value": "zh-cn:Shu",
+          "label": {
+            "en": "Shu (Chinese (China), female)",
+            "fr": "Shu (Chinois (Chine), femme)"
+          }
+        },
+        {
+          "value": "zh-cn:Chow",
+          "label": {
+            "en": "Chow (Chinese (China), female)",
+            "fr": "Chow (Chinois (Chine), femme)"
+          }
+        },
+        {
+          "value": "zh-cn:Wang",
+          "label": {
+            "en": "Wang (Chinese (China), male)",
+            "fr": "Wang (Chinois (Chine), homme)"
+          }
+        },
+        {
+          "value": "zh-hk:Jia",
+          "label": {
+            "en": "Jia (Chinese (Hong Kong), female)",
+            "fr": "Jia (Chinois (Hong Kong), femme)"
+          }
+        },
+        {
+          "value": "zh-hk:Xia",
+          "label": {
+            "en": "Xia (Chinese (Hong Kong), female)",
+            "fr": "Xia (Chinois (Hong Kong), femme)"
+          }
+        },
+        {
+          "value": "zh-hk:Chen",
+          "label": {
+            "en": "Chen (Chinese (Hong Kong), male)",
+            "fr": "Chen (Chinois (Hong Kong), homme)"
+          }
+        },
+        {
+          "value": "zh-tw:Akemi",
+          "label": {
+            "en": "Akemi (Chinese (Taiwan), female)",
+            "fr": "Akemi (Chinois (Taïwan), femme)"
+          }
+        },
+        {
+          "value": "zh-tw:Lin",
+          "label": {
+            "en": "Lin (Chinese (Taiwan), female)",
+            "fr": "Lin (Chinois (Taïwan), femme)"
+          }
+        },
+        {
+          "value": "zh-tw:Lee",
+          "label": {
+            "en": "Lee (Chinese (Taiwan), male)",
+            "fr": "Lee (Chinois (Taïwan), homme)"
+          }
+        },
+        {
+          "value": "hr-hr:Nikola",
+          "label": {
+            "en": "Nikola (Croatian, male)",
+            "fr": "Nikola (Croate, homme)"
+          }
+        },
+        {
+          "value": "cs-cz:Josef",
+          "label": {
+            "en": "Josef (Czech, male)",
+            "fr": "Josef (Tchèque, homme)"
+          }
+        },
+        {
+          "value": "da-dk:Freja",
+          "label": {
+            "en": "Freja (Danish, female)",
+            "fr": "Freja (Danois, femme)"
+          }
+        },
+        {
+          "value": "nl-be:Daan",
+          "label": {
+            "en": "Daan (Dutch (Belgium), male)",
+            "fr": "Daan (Néerlandais (Belgique), homme)"
+          }
+        },
+        {
+          "value": "nl-nl:Lotte",
+          "label": {
+            "en": "Lotte (Dutch (Netherlands), female)",
+            "fr": "Lotte (Néerlandais (Pays-Bas), femme)"
+          }
+        },
+        {
+          "value": "nl-nl:Bram",
+          "label": {
+            "en": "Bram (Dutch (Netherlands), male)",
+            "fr": "Bram (Néerlandais (Pays-Bas), homme)"
+          }
+        },
+        {
+          "value": "en-au:Zoe",
+          "label": {
+            "en": "Zoe (English (Australia), female)",
+            "fr": "Zoe (Anglais (Australie), femme)"
+          }
+        },
+        {
+          "value": "en-au:Isla",
+          "label": {
+            "en": "Isla (English (Australia), female)",
+            "fr": "Isla (Anglais (Australie), femme)"
+          }
+        },
+        {
+          "value": "en-au:Evie",
+          "label": {
+            "en": "Evie (English (Australia), female)",
+            "fr": "Evie (Anglais (Australie), femme)"
+          }
+        },
+        {
+          "value": "en-au:Jack",
+          "label": {
+            "en": "Jack (English (Australia), male)",
+            "fr": "Jack (Anglais (Australie), homme)"
+          }
+        },
+        {
+          "value": "en-ca:Rose",
+          "label": {
+            "en": "Rose (English (Canada), female)",
+            "fr": "Rose (Anglais (Canada), femme)"
+          }
+        },
+        {
+          "value": "en-ca:Clara",
+          "label": {
+            "en": "Clara (English (Canada), female)",
+            "fr": "Clara (Anglais (Canada), femme)"
+          }
+        },
+        {
+          "value": "en-ca:Emma",
+          "label": {
+            "en": "Emma (English (Canada), female)",
+            "fr": "Emma (Anglais (Canada), femme)"
+          }
+        },
+        {
+          "value": "en-ca:Mason",
+          "label": {
+            "en": "Mason (English (Canada), male)",
+            "fr": "Mason (Anglais (Canada), homme)"
+          }
+        },
+        {
+          "value": "en-gb:Alice",
+          "label": {
+            "en": "Alice (English (Great Britain), female)",
+            "fr": "Alice (Anglais (Royaume-Uni), femme)"
+          }
+        },
+        {
+          "value": "en-gb:Nancy",
+          "label": {
+            "en": "Nancy (English (Great Britain), female)",
+            "fr": "Nancy (Anglais (Royaume-Uni), femme)"
+          }
+        },
+        {
+          "value": "en-gb:Lily",
+          "label": {
+            "en": "Lily (English (Great Britain), female)",
+            "fr": "Lily (Anglais (Royaume-Uni), femme)"
+          }
+        },
+        {
+          "value": "en-gb:Harry",
+          "label": {
+            "en": "Harry (English (Great Britain), male)",
+            "fr": "Harry (Anglais (Royaume-Uni), homme)"
+          }
+        },
+        {
+          "value": "en-in:Eka",
+          "label": {
+            "en": "Eka (English (India), female)",
+            "fr": "Eka (Anglais (Inde), femme)"
+          }
+        },
+        {
+          "value": "en-in:Jai",
+          "label": {
+            "en": "Jai (English (India), female)",
+            "fr": "Jai (Anglais (Inde), femme)"
+          }
+        },
+        {
+          "value": "en-in:Ajit",
+          "label": {
+            "en": "Ajit (English (India), male)",
+            "fr": "Ajit (Anglais (Inde), homme)"
+          }
+        },
+        {
+          "value": "en-ie:Oran",
+          "label": {
+            "en": "Oran (English (Ireland), male)",
+            "fr": "Oran (Anglais (Irlande), homme)"
+          }
+        },
+        {
+          "value": "en-us:Linda",
+          "label": {
+            "en": "Linda (English (United States), female)",
+            "fr": "Linda (Anglais (États-Unis), femme)"
+          }
+        },
+        {
+          "value": "en-us:Amy",
+          "label": {
+            "en": "Amy (English (United States), female)",
+            "fr": "Amy (Anglais (États-Unis), femme)"
+          }
+        },
+        {
+          "value": "en-us:Mary",
+          "label": {
+            "en": "Mary (English (United States), female)",
+            "fr": "Mary (Anglais (États-Unis), femme)"
+          }
+        },
+        {
+          "value": "en-us:John",
+          "label": {
+            "en": "John (English (United States), male)",
+            "fr": "John (Anglais (États-Unis), homme)"
+          }
+        },
+        {
+          "value": "en-us:Mike",
+          "label": {
+            "en": "Mike (English (United States), male)",
+            "fr": "Mike (Anglais (États-Unis), homme)"
+          }
+        },
+        {
+          "value": "fi-fi:Aada",
+          "label": {
+            "en": "Aada (Finnish, female)",
+            "fr": "Aada (Finnois, femme)"
+          }
+        },
+        {
+          "value": "fr-ca:Emile",
+          "label": {
+            "en": "Emile (French (Canada), female)",
+            "fr": "Emile (Français (Canada), femme)"
+          }
+        },
+        {
+          "value": "fr-ca:Olivia",
+          "label": {
+            "en": "Olivia (French (Canada), female)",
+            "fr": "Olivia (Français (Canada), femme)"
+          }
+        },
+        {
+          "value": "fr-ca:Logan",
+          "label": {
+            "en": "Logan (French (Canada), female)",
+            "fr": "Logan (Français (Canada), femme)"
+          }
+        },
+        {
+          "value": "fr-ca:Felix",
+          "label": {
+            "en": "Felix (French (Canada), male)",
+            "fr": "Felix (Français (Canada), homme)"
+          }
+        },
+        {
+          "value": "fr-fr:Bette",
+          "label": {
+            "en": "Bette (French (France), female)",
+            "fr": "Bette (Français (France), femme)"
+          }
+        },
+        {
+          "value": "fr-fr:Iva",
+          "label": {
+            "en": "Iva (French (France), female)",
+            "fr": "Iva (Français (France), femme)"
+          }
+        },
+        {
+          "value": "fr-fr:Zola",
+          "label": {
+            "en": "Zola (French (France), female)",
+            "fr": "Zola (Français (France), femme)"
+          }
+        },
+        {
+          "value": "fr-fr:Axel",
+          "label": {
+            "en": "Axel (French (France), male)",
+            "fr": "Axel (Français (France), homme)"
+          }
+        },
+        {
+          "value": "fr-ch:Theo",
+          "label": {
+            "en": "Theo (French (Switzerland), male)",
+            "fr": "Theo (Français (Suisse), homme)"
+          }
+        },
+        {
+          "value": "de-at:Lukas",
+          "label": {
+            "en": "Lukas (German (Austria), male)",
+            "fr": "Lukas (Allemand (Autriche), homme)"
+          }
+        },
+        {
+          "value": "de-de:Hanna",
+          "label": {
+            "en": "Hanna (German (Germany), female)",
+            "fr": "Hanna (Allemand (Allemagne), femme)"
+          }
+        },
+        {
+          "value": "de-de:Lina",
+          "label": {
+            "en": "Lina (German (Germany), female)",
+            "fr": "Lina (Allemand (Allemagne), femme)"
+          }
+        },
+        {
+          "value": "de-de:Jonas",
+          "label": {
+            "en": "Jonas (German (Germany), male)",
+            "fr": "Jonas (Allemand (Allemagne), homme)"
+          }
+        },
+        {
+          "value": "de-ch:Tim",
+          "label": {
+            "en": "Tim (German (Switzerland), male)",
+            "fr": "Tim (Allemand (Suisse), homme)"
+          }
+        },
+        {
+          "value": "el-gr:Neo",
+          "label": {
+            "en": "Neo (Greek, male)",
+            "fr": "Neo (Grec, homme)"
+          }
+        },
+        {
+          "value": "he-il:Rami",
+          "label": {
+            "en": "Rami (Hebrew, male)",
+            "fr": "Rami (Hébreu, homme)"
+          }
+        },
+        {
+          "value": "hi-in:Puja",
+          "label": {
+            "en": "Puja (Hindi, female)",
+            "fr": "Puja (Hindi, femme)"
+          }
+        },
+        {
+          "value": "hi-in:Kabir",
+          "label": {
+            "en": "Kabir (Hindi, male)",
+            "fr": "Kabir (Hindi, homme)"
+          }
+        },
+        {
+          "value": "hu-hu:Mate",
+          "label": {
+            "en": "Mate (Hungarian, male)",
+            "fr": "Mate (Hongrois, homme)"
+          }
+        },
+        {
+          "value": "id-id:Intan",
+          "label": {
+            "en": "Intan (Indonesian, male)",
+            "fr": "Intan (Indonésien, homme)"
+          }
+        },
+        {
+          "value": "it-it:Bria",
+          "label": {
+            "en": "Bria (Italian, female)",
+            "fr": "Bria (Italien, femme)"
+          }
+        },
+        {
+          "value": "it-it:Mia",
+          "label": {
+            "en": "Mia (Italian, female)",
+            "fr": "Mia (Italien, femme)"
+          }
+        },
+        {
+          "value": "it-it:Pietro",
+          "label": {
+            "en": "Pietro (Italian, male)",
+            "fr": "Pietro (Italien, homme)"
+          }
+        },
+        {
+          "value": "ja-jp:Hina",
+          "label": {
+            "en": "Hina (Japanese, female)",
+            "fr": "Hina (Japonais, femme)"
+          }
+        },
+        {
+          "value": "ja-jp:Airi",
+          "label": {
+            "en": "Airi (Japanese, female)",
+            "fr": "Airi (Japonais, femme)"
+          }
+        },
+        {
+          "value": "ja-jp:Fumi",
+          "label": {
+            "en": "Fumi (Japanese, female)",
+            "fr": "Fumi (Japonais, femme)"
+          }
+        },
+        {
+          "value": "ja-jp:Akira",
+          "label": {
+            "en": "Akira (Japanese, male)",
+            "fr": "Akira (Japonais, homme)"
+          }
+        },
+        {
+          "value": "ko-kr:Nari",
+          "label": {
+            "en": "Nari (Korean, female)",
+            "fr": "Nari (Coréen, femme)"
+          }
+        },
+        {
+          "value": "ms-my:Aqil",
+          "label": {
+            "en": "Aqil (Malay, male)",
+            "fr": "Aqil (Malais, homme)"
+          }
+        },
+        {
+          "value": "nb-no:Marte",
+          "label": {
+            "en": "Marte (Norwegian, female)",
+            "fr": "Marte (Norvégien, femme)"
+          }
+        },
+        {
+          "value": "nb-no:Erik",
+          "label": {
+            "en": "Erik (Norwegian, male)",
+            "fr": "Erik (Norvégien, homme)"
+          }
+        },
+        {
+          "value": "pl-pl:Julia",
+          "label": {
+            "en": "Julia (Polish, female)",
+            "fr": "Julia (Polonais, femme)"
+          }
+        },
+        {
+          "value": "pl-pl:Jan",
+          "label": {
+            "en": "Jan (Polish, male)",
+            "fr": "Jan (Polonais, homme)"
+          }
+        },
+        {
+          "value": "pt-br:Marcia",
+          "label": {
+            "en": "Marcia (Portuguese (Brazil), female)",
+            "fr": "Marcia (Portugais (Brésil), femme)"
+          }
+        },
+        {
+          "value": "pt-br:Ligia",
+          "label": {
+            "en": "Ligia (Portuguese (Brazil), female)",
+            "fr": "Ligia (Portugais (Brésil), femme)"
+          }
+        },
+        {
+          "value": "pt-br:Yara",
+          "label": {
+            "en": "Yara (Portuguese (Brazil), female)",
+            "fr": "Yara (Portugais (Brésil), femme)"
+          }
+        },
+        {
+          "value": "pt-br:Dinis",
+          "label": {
+            "en": "Dinis (Portuguese (Brazil), male)",
+            "fr": "Dinis (Portugais (Brésil), homme)"
+          }
+        },
+        {
+          "value": "pt-pt:Leonor",
+          "label": {
+            "en": "Leonor (Portuguese (Portugal), female)",
+            "fr": "Leonor (Portugais (Portugal), femme)"
+          }
+        },
+        {
+          "value": "ro-ro:Doru",
+          "label": {
+            "en": "Doru (Romanian, male)",
+            "fr": "Doru (Roumain, homme)"
+          }
+        },
+        {
+          "value": "ru-ru:Olga",
+          "label": {
+            "en": "Olga (Russian, female)",
+            "fr": "Olga (Russe, femme)"
+          }
+        },
+        {
+          "value": "ru-ru:Marina",
+          "label": {
+            "en": "Marina (Russian, female)",
+            "fr": "Marina (Russe, femme)"
+          }
+        },
+        {
+          "value": "ru-ru:Peter",
+          "label": {
+            "en": "Peter (Russian, male)",
+            "fr": "Peter (Russe, homme)"
+          }
+        },
+        {
+          "value": "sk-sk:Beda",
+          "label": {
+            "en": "Beda (Slovak, male)",
+            "fr": "Beda (Slovaque, homme)"
+          }
+        },
+        {
+          "value": "sl-si:Vid",
+          "label": {
+            "en": "Vid (Slovenian, male)",
+            "fr": "Vid (Slovène, homme)"
+          }
+        },
+        {
+          "value": "es-mx:Juana",
+          "label": {
+            "en": "Juana (Spanish (Mexico), female)",
+            "fr": "Juana (Espagnol (Mexique), femme)"
+          }
+        },
+        {
+          "value": "es-mx:Silvia",
+          "label": {
+            "en": "Silvia (Spanish (Mexico), female)",
+            "fr": "Silvia (Espagnol (Mexique), femme)"
+          }
+        },
+        {
+          "value": "es-mx:Teresa",
+          "label": {
+            "en": "Teresa (Spanish (Mexico), female)",
+            "fr": "Teresa (Espagnol (Mexique), femme)"
+          }
+        },
+        {
+          "value": "es-mx:Jose",
+          "label": {
+            "en": "Jose (Spanish (Mexico), male)",
+            "fr": "Jose (Espagnol (Mexique), homme)"
+          }
+        },
+        {
+          "value": "es-es:Camila",
+          "label": {
+            "en": "Camila (Spanish (Spain), female)",
+            "fr": "Camila (Espagnol (Espagne), femme)"
+          }
+        },
+        {
+          "value": "es-es:Sofia",
+          "label": {
+            "en": "Sofia (Spanish (Spain), female)",
+            "fr": "Sofia (Espagnol (Espagne), femme)"
+          }
+        },
+        {
+          "value": "es-es:Luna",
+          "label": {
+            "en": "Luna (Spanish (Spain), female)",
+            "fr": "Luna (Espagnol (Espagne), femme)"
+          }
+        },
+        {
+          "value": "es-es:Diego",
+          "label": {
+            "en": "Diego (Spanish (Spain), male)",
+            "fr": "Diego (Espagnol (Espagne), homme)"
+          }
+        },
+        {
+          "value": "sv-se:Molly",
+          "label": {
+            "en": "Molly (Swedish, female)",
+            "fr": "Molly (Suédois, femme)"
+          }
+        },
+        {
+          "value": "sv-se:Hugo",
+          "label": {
+            "en": "Hugo (Swedish, male)",
+            "fr": "Hugo (Suédois, homme)"
+          }
+        },
+        {
+          "value": "ta-in:Sai",
+          "label": {
+            "en": "Sai (Tamil, male)",
+            "fr": "Sai (Tamoul, homme)"
+          }
+        },
+        {
+          "value": "th-th:Ukrit",
+          "label": {
+            "en": "Ukrit (Thai, male)",
+            "fr": "Ukrit (Thaï, homme)"
+          }
+        },
+        {
+          "value": "tr-tr:Omer",
+          "label": {
+            "en": "Omer (Turkish, male)",
+            "fr": "Omer (Turc, homme)"
+          }
+        },
+        {
+          "value": "vi-vn:Chi",
+          "label": {
+            "en": "Chi (Vietnamese, male)",
+            "fr": "Chi (Vietnamien, homme)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "default_language",
+      "type": "select",
+      "label": {
+        "en": "Language when unknown",
+        "fr": "Langue si inconnue"
+      },
+      "description": {
+        "en": "The voice used when Gladys sends no language, or another one.",
+        "fr": "La voix utilisée quand Gladys n’envoie pas de langue, ou une autre."
+      },
+      "required": false,
+      "default": "en",
+      "options": [
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand"
+          }
+        }
+      ]
+    },
+    {
+      "key": "speaking_rate",
+      "type": "number",
+      "label": {
+        "en": "Speaking rate",
+        "fr": "Débit de parole"
+      },
+      "description": {
+        "en": "From -10 (slowest) to 10 (fastest); 0 is the normal rate.",
+        "fr": "De -10 (le plus lent) à 10 (le plus rapide) ; 0 est le débit normal."
+      },
+      "required": false,
+      "default": 0,
+      "min": -10,
+      "max": 10
+    },
+    {
+      "key": "daily_request_limit",
+      "type": "number",
+      "label": {
+        "en": "Daily limit (requests)",
+        "fr": "Limite quotidienne (requêtes)"
+      },
+      "description": {
+        "en": "Nothing more is sent to VoiceRSS once this many requests were sent in the day (UTC): one per announcement not served from memory, the Test button included. The default, 350, is the free plan; set the number of requests of your plan (1,000 for Advanced, 5,500 for Premium…).",
+        "fr": "Plus rien n’est envoyé à VoiceRSS une fois ce nombre de requêtes envoyé dans la journée (UTC) : une par annonce non resservie de la mémoire, bouton Tester compris. La valeur par défaut, 350, est l’offre gratuite ; indiquez le nombre de requêtes de votre offre (1 000 pour Advanced, 5 500 pour Premium…)."
+      },
+      "required": false,
+      "default": 350,
+      "min": 1,
+      "max": 1000000
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
-    }
-  ],
-  "scene_triggers": [
-    {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
-      "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+      "key": "test_voice",
+      "label": {
+        "en": "Test the voice",
+        "fr": "Tester la voix"
       },
+      "description": {
+        "en": "Asks VoiceRSS for a short sentence (one request of the daily quota) with the saved settings and says how it went. Nothing is played.",
+        "fr": "Demande à VoiceRSS une courte phrase (une requête du quota quotidien) avec les réglages enregistrés et dit comment cela s’est passé. Rien n’est joué."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "language",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Voice to test",
+            "fr": "Voix à tester"
+          },
+          "required": false,
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "fr",
+              "label": {
+                "en": "French voice",
+                "fr": "Voix française"
+              }
+            },
+            {
+              "value": "en",
+              "label": {
+                "en": "English voice",
+                "fr": "Voix anglaise"
+              }
+            },
+            {
+              "value": "de",
+              "label": {
+                "en": "German voice",
+                "fr": "Voix allemande"
+              }
+            }
           ]
         }
-      ],
-      "variables": [
-        {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
-        }
       ]
-    }
-  ],
-  "scene_actions": [
-    {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
-      },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
-        }
-      ]
-    }
-  ],
-  "widgets": [
-    {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
-      },
-      "icon": "activity",
-      "action_timeout_seconds": 15
     }
   ]
 }

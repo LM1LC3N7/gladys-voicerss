@@ -1,61 +1,93 @@
-# Demo Devices Template
+# VoiceRSS
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Gives Gladys the voices of **VoiceRSS** for its announcements (the "Play a notification" scene action) and the
+voice assistant reply, with **your own VoiceRSS API key** (free plan: 350 requests a day). Unofficial: not
+affiliated with VoiceRSS.
 
-## What you get
+This integration has never been tested with a real VoiceRSS key yet: it was built from the VoiceRSS API
+documentation ([voicerss.org/api](https://www.voicerss.org/api/)) and tested against a local imitation of that API.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## What it does
+
+Gladys sends a text (2,000 characters at most) and the language of the user. The integration picks the voice
+you chose for that language (French, English or German; the "Language when unknown" voice otherwise), asks
+VoiceRSS for an MP3 clip (24 kHz, 16 bit, mono) and hands it to Gladys, which plays it on your speakers.
+
+Gladys itself speaks French, English and German. For another language (Spanish, Italian, Dutch, Polish,
+Japanese… 49 languages and 100 voices in all), choose it in **Every announcement in this voice**: every
+announcement is then spoken by that voice, whatever the language Gladys sends; write the texts of your scenes
+in its language.
+
+Then, in Gladys, open **Integrations → Artificial Intelligence**, card **Voice**, and select **VoiceRSS**.
+
+Limits of Gladys itself (not of this integration): the clip is served to speakers on your local network, and the
+voice assistant reply stays in text in an HTTPS page (see the Gladys documentation).
+
+## What it costs
+
+VoiceRSS counts **requests per day** ([plans](https://www.voicerss.org/pricing/), December 2026): the **free plan**
+gives 350 requests a day; Advanced 1,000 (5 USD a month), Premium 5,500 (15 USD)… One announcement is one request,
+whatever its length (100 KB of text at most for VoiceRSS, 2,000 characters from Gladys).
+
+To keep within the quota:
+
+- **Daily limit** (default 350 requests, the free plan): counted in memory before each request leaves, and
+  written to `/data` (the write waited for 1 s at most); once reached, nothing more is sent until the next day
+  (UTC) or a higher limit. VoiceRSS does not say at what hour its own day starts: keep a margin. A request that
+  may have been counted (no answer, connection cut, unusable clip) stays counted; a request VoiceRSS answered
+  with an error is given back. An announcement is never blocked by `/data` (delayed 3 s at most): when it is not
+  read yet (2 s at most), read-only or slow, the request leaves all the same and the status says "the daily
+  counter is not saved: the limit is only guaranteed until the next restart" (the pause and a refusal kept there
+  may be unknown too). A cut of power or a crash at the wrong moment can lose the count of one request.
+- The same text in the same voice is played again from memory (24 hours, 20 clips), not asked twice; asked
+  several times at once (a scene announcing on several speakers), it makes one request whose answer all share.
+- At most 2 requests at once and 8 waiting; more at the same moment are refused ("Too many announcements").
+- No retry: a failed request is not sent again by the integration (a retry would spend one more request).
+- The Test button counts as one request.
+
+## Get the API key
+
+1. Create a free account on [voicerss.org](https://www.voicerss.org) (Register).
+2. Once signed in, copy the **API key** shown on your account page.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+| Field                            | What it does                                                                                                                     |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| API key                          | Kept by Gladys in its database, never shown again, sent only to VoiceRSS (in the body of an HTTPS request, never in an address). |
+| French / English / German voice  | The voice for each language, among the variants of that language (France, Canada, Switzerland; US, UK…; Germany, Austria…).      |
+| Every announcement in this voice | "No" by default; otherwise one of the 100 voices, used for every announcement.                                                   |
+| Language when unknown            | The voice used when Gladys sends no language or another one.                                                                     |
+| Speaking rate                    | From -10 (slowest) to 10 (fastest); 0 is the normal rate.                                                                        |
+| Daily limit (requests)           | 1 to 1,000,000; default 350 (the free plan).                                                                                     |
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+The **Test the voice** button asks VoiceRSS for a short sentence (one request) with the saved settings and says
+how long it took. Nothing is played.
 
-## Actions
+## When something goes wrong
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+The status of the Configuration screen says why:
 
-## Scenes
+- **VoiceRSS refused this API key** (VoiceRSS answered "The API key is not available" or "The account is
+  inactive"): nothing more is sent with it, even after a restart (once `/data` is read), until you enter another
+  key or the **Test** button succeeds (it sends anyway). `/data` keeps only 8 bits of a salted hash of the
+  refused key, never the key: after a restart, another key has 1 chance in 256 to look refused; the Test button
+  then clears it.
+- **The daily requests of the plan are used up, or the subscription expired** (VoiceRSS says so): no request for
+  1 hour, then 2, 4 and 6 hours if it goes on; the Test button waits too. The pause is kept in `/data` across a
+  restart; a success ends it.
+- **Slow down / VoiceRSS failed** (HTTP 429 or 5xx): no request for 60 s, then 2, 4… minutes up to 1 hour if it
+  goes on (longer when VoiceRSS asks for it with `Retry-After`, 6 hours at most). Kept in `/data` too.
+- **VoiceRSS denied the request** (HTTP 401 or 403 without a VoiceRSS error text): not taken as a refusal of the
+  key; the next announcement tries again.
+- **VoiceRSS refused the request** (an unsupported language, a text too long, another error): only a short code
+  is shown (`language`, `too_long`, `unknown_error`…), never the answer itself.
+- **Could not be reached, or the connection was cut**: a cut after the request left stays counted.
+- **Did not answer in time**: Gladys waits 30 s; the integration gives up at 25 s.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+## Privacy
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
-
-## Dashboard
-
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
-
-## Troubleshooting
-
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+The text to speak is sent to VoiceRSS. The integration never writes it to the logs or to `/data` (only its
+length); the clips stay in memory only. The key travels in the body of an HTTPS POST request, not in the address:
+it does not appear in an address, a proxy log or an error message. A redirect from the VoiceRSS address is never
+followed, so the key goes nowhere else.
