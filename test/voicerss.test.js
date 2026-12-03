@@ -7,6 +7,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import {
   SpeechError,
@@ -47,7 +48,7 @@ async function fakeVoiceRss(handler) {
 }
 
 const clientFor = (srv) =>
-  createSpeech({ key: KEY, endpoint: srv.url, userAgent: 'gladys-voicerss/0.1.0' });
+  createSpeech({ key: KEY, endpoint: srv.url, userAgent: `gladys-voicerss/${pkg.version}` });
 
 const request = (signal = AbortSignal.timeout(10_000), text = 'Bonjour à tous & merci') => ({
   hl: 'fr-fr',
@@ -63,6 +64,8 @@ const errorAnswer =
     res.writeHead(status, { 'content-type': 'text/plain' });
     res.end(`ERROR: ${text}`);
   };
+
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 test('the official endpoint, over HTTPS', () => {
   assert.equal(ENDPOINT, 'https://api.voicerss.org/');
@@ -81,7 +84,7 @@ test('one POST, the parameters in a form body (never in the URL), the MP3 back',
   assert.equal(r.method, 'POST');
   assert.equal(r.url, '/', 'nothing in the query string');
   assert.equal(r.headers['content-type'], 'application/x-www-form-urlencoded; charset=UTF-8');
-  assert.equal(r.headers['user-agent'], 'gladys-voicerss/0.1.0');
+  assert.equal(r.headers['user-agent'], `gladys-voicerss/${pkg.version}`);
   const form = Object.fromEntries(new URLSearchParams(r.body));
   assert.deepEqual(form, {
     key: KEY,
