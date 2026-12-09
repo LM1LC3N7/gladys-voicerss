@@ -1,6 +1,6 @@
 {
   "name": "gladys-voicerss",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "VoiceRSS text-to-speech for Gladys Assistant: announcements in 40+ languages with your own free API key.",
   "type": "module",
