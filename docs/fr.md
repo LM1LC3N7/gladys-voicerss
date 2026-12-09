@@ -2,7 +2,8 @@
 
 Donne à Gladys les voix de **VoiceRSS** pour ses annonces (l’action de scène « Jouer une notification ») et la
 réponse de l’assistant vocal, avec **votre propre clé d’API VoiceRSS** (offre gratuite : 350 requêtes par jour).
-Non officielle : sans lien avec VoiceRSS.
+
+VoiceRSS et son logo sont des marques de leur titulaire. Cette intégration est non officielle, sans lien avec VoiceRSS ni approuvée par VoiceRSS.
 
 Cette intégration n’a encore jamais été testée avec une vraie clé VoiceRSS : elle a été écrite d’après la
 documentation de l’API VoiceRSS ([voicerss.org/api](https://www.voicerss.org/api/)) et testée contre une imitation

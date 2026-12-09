@@ -1,8 +1,9 @@
 # VoiceRSS
 
 Gives Gladys the voices of **VoiceRSS** for its announcements (the "Play a notification" scene action) and the
-voice assistant reply, with **your own VoiceRSS API key** (free plan: 350 requests a day). Unofficial: not
-affiliated with VoiceRSS.
+voice assistant reply, with **your own VoiceRSS API key** (free plan: 350 requests a day).
+
+VoiceRSS and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by VoiceRSS.
 
 This integration has never been tested with a real VoiceRSS key yet: it was built from the VoiceRSS API
 documentation ([voicerss.org/api](https://www.voicerss.org/api/)) and tested against a local imitation of that API.

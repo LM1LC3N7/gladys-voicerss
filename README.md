@@ -1,10 +1,11 @@
 # VoiceRSS for Gladys Assistant
 
-Unofficial [Gladys Assistant](https://gladysassistant.com) integration, not
-affiliated with VoiceRSS: a **text-to-speech provider** (manifest type `tts`)
+Unofficial [Gladys Assistant](https://gladysassistant.com) integration: a **text-to-speech provider** (manifest type `tts`)
 that speaks the Gladys announcements with the voices of
 [VoiceRSS](https://www.voicerss.org), with your own API key (the free plan
 gives 350 requests a day).
+
+VoiceRSS and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by VoiceRSS.
 
 - A voice for French, English and German, or one voice for every announcement
   among the 100 voices of the 49 VoiceRSS languages (Spanish, Italian, Dutch,

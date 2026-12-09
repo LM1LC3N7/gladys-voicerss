@@ -92,3 +92,4 @@
 - **No call at start-up or on a schedule**: the key is checked by the first
   announcement or the Test button. The status says "Ready", not "Connected".
 - **No categories beyond `assistants`** (the spec of the `tts` type).
+- Official logo (rule of Louis 2026-12-05): permitted. Logo = header image of https://www.voicerss.org (images/logo.png, unmodified); no press kit; https://www.voicerss.org/terms.aspx only has a general clause (no redistribution of the site content without consent), nothing on logos. Trademark owner not readable (footer: "Voice RSS © 2010-2026", the terms say only "the Company"): notice says "their respective owner".
